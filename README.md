@@ -2,7 +2,7 @@
 
 Built for Winter Hacks (Bharat Builds Tour, with AWS Builder Center).
 
-**Live app:** PASTE YOUR AMPLIFY LINK HERE
+**Live app:** https://index-6ilgn9.amplify.app/
 **Planner API (AWS Lambda):** https://stokkeocd3lcv4jep4o53m2zlq0fuaym.lambda-url.ap-south-1.on.aws/?city=Delhi
 
 ## Who it is for
