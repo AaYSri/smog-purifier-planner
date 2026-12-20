@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smog Purifier Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--lemon:#fff3a3;--mint:#b8f0c0;--green:#5cd68a;--pink:#ffc9dd;--pink2:#ff8fb8;--ink:#2d3b36}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:'Fredoka','Trebuchet MS',Arial,sans-serif;color:var(--ink);
+ background:repeating-linear-gradient(90deg,#fff 0 8px,#ffe97a 8px 10px)}
+.pur{position:fixed;right:4vw;bottom:2vh;height:92vh;z-index:0;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bubbles span{position:fixed;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,201,221,.55));
+ border:2px solid rgba(255,255,255,.9);z-index:1;animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-115vh)}}
+.deck{display:flex;width:300vw;height:100vh;transition:transform .8s cubic-bezier(.7,0,.2,1);position:relative;z-index:2}
+.slide{flex:none;width:100vw;height:100vh;overflow-y:auto;padding:22px}
+@media(min-width:1000px){.slide{padding-right:36vw}}
+.wrap{max-width:700px;margin:0 auto}
+h1{font-size:34px;margin:4px 0 2px;line-height:1.1;display:flex;align-items:center;gap:10px}
+h2{font-size:26px;margin:4px 0 14px}
+.sub{margin:0 0 14px;font-size:17px}
+.panel{background:rgba(255,255,255,.92);border-radius:28px;padding:18px 20px;border:3px solid #fff;box-shadow:0 8px 0 var(--pink)}
+.fld{margin-top:12px}
+.fld .t{display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:16px}
+.fld .t span.l{display:flex;align-items:center;gap:6px}
+.fld b{background:var(--mint);border-radius:12px;padding:1px 10px}
+input[type=range]{width:100%;accent-color:var(--pink2);height:28px}
+#city{width:100%;padding:10px 14px;border-radius:16px;border:3px solid var(--mint);font:inherit;font-size:18px;margin-top:4px}
+.btn{margin-top:18px;width:100%;padding:14px;border:none;border-radius:22px;background:linear-gradient(180deg,#8ff0a8,var(--green));
+ color:#0d3b1f;font:inherit;font-size:20px;font-weight:600;cursor:pointer;box-shadow:0 6px 0 #3fae6c}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #3fae6c}
+.btn:disabled{opacity:.7}
+#err{color:#c0305a;margin-top:10px;font-weight:500}
+.i{width:22px;height:22px;fill:currentColor;vertical-align:middle;flex:none}
+.i.lg{width:34px;height:34px}
+.spin{animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:rgba(255,255,255,.94);border-radius:26px;padding:14px 16px;border:4px solid;text-align:center}
+.card .time{font-size:20px;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:14px;padding:2px 10px;font-size:14px;background:var(--lemon);margin:3px 2px}
+.badge .i{width:16px;height:16px}
+.gauge{width:100%;max-width:230px;margin:2px auto 0;display:block}
+.needle{transition:transform 1.4s cubic-bezier(.3,1.5,.5,1);transform-origin:100px 100px}
+.aqi{font-size:30px;font-weight:700;line-height:1}
+.mood{font-size:16px;margin-bottom:6px;display:flex;justify-content:center;align-items:center;gap:6px}
+.spd{font-size:22px;font-weight:600;margin:6px 0;display:flex;justify-content:center;align-items:center;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:15px;padding:4px 6px;border-top:2px dashed var(--pink)}
+.row span{display:flex;align-items:center;gap:6px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:20px 0 40px}
+.bub{width:78px;height:78px;border-radius:50%;border:3px solid #fff;cursor:pointer;color:#c2336b;display:grid;place-items:center;
+ background:radial-gradient(circle at 30% 28%,#fff 0 12%,var(--pink) 45%,var(--pink2));box-shadow:0 6px 0 #e86a9a,inset -6px -8px 14px rgba(255,255,255,.5);
+ animation:float 2.4s ease-in-out infinite}
+.bub svg{width:36px;height:36px}
+.bub:hover{transform:scale(1.1)}
+.bub.back svg{transform:scaleX(-1)}
+@keyframes float{50%{transform:translateY(-8px)}}
+.nl{font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px}
+.big{font-size:54px;font-weight:700;color:#ff5c93;line-height:1;display:flex;align-items:center;gap:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.stat{background:var(--mint);border-radius:20px;padding:12px;text-align:center;font-size:15px}
+.stat.p{background:var(--pink)}.stat.l{background:var(--lemon)}
+.stat b{display:block;font-size:26px}
+.warn{background:#ffd9d9;border-radius:18px;padding:10px 14px;margin-top:14px;font-weight:500;display:flex;gap:10px;align-items:flex-start}
+.src{font-size:13px;opacity:.8;margin:10px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+@media(max-width:999px){.pur{opacity:.28;right:-6vw}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></symbol>
+ <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3.8"/><path d="M5 21c0-5 3-8 7-8s7 3 7 8z"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+ <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Arial">₹</text></symbol>
+ <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+ <symbol id="trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="room" viewBox="0 0 24 24"><path d="M3 4h18v16H3z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 15h18" stroke="currentColor" stroke-width="2.4"/></symbol>
+ <symbol id="pig" viewBox="0 0 24 24"><ellipse cx="11" cy="13" rx="9" ry="7"/><path d="M5 8 4 3l5 3zM15 7l3-4 1 5z"/><ellipse cx="20.5" cy="13.5" rx="2.6" ry="2.2" fill="#ff8fb8"/><circle cx="15" cy="11" r="1.1" fill="#fff"/><rect x="8" y="9" width="5" height="1.6" rx=".8" fill="#fff"/><rect x="5" y="19" width="3" height="3" rx="1"/><rect x="14" y="19" width="3" height="3" rx="1"/></symbol>
+ <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 22 21H2z"/><path d="M12 10v5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="#fff"/></symbol>
+ <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="fan" viewBox="0 0 24 24"><g><path d="M12 12C11 6 13 2 17 3c3 1 1 6-5 9z"/><path d="M12 12C11 6 13 2 17 3c3 1 1 6-5 9z" transform="rotate(120 12 12)"/><path d="M12 12C11 6 13 2 17 3c3 1 1 6-5 9z" transform="rotate(240 12 12)"/><circle cx="12" cy="12" r="2.4" fill="#fff" stroke="currentColor" stroke-width="1.4"/></g></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<svg class="pur" viewBox="0 0 220 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1f3f6"/><stop offset="1" stop-color="#d6dce3"/></linearGradient>
+  <pattern id="sl" width="10" height="11" patternUnits="userSpaceOnUse"><rect width="10" height="3.5" y="3" rx="1.5" fill="#aeb6c0"/></pattern>
+ </defs>
+ <ellipse cx="110" cy="500" rx="88" ry="12" fill="rgba(60,70,90,.22)"/>
+ <rect x="30" y="30" width="160" height="440" rx="44" fill="url(#bg)" stroke="#d3d9e0" stroke-width="2"/>
+ <rect x="62" y="58" width="96" height="56" rx="16" fill="#262a31"/>
+ <text x="76" y="78" font-family="Arial" font-size="10" fill="#8fa0b3">AQI</text>
+ <text x="76" y="104" font-family="Arial" font-size="24" font-weight="700" fill="#6bff9e">28</text>
+ <circle cx="140" cy="86" r="8" fill="none" stroke="#4aa8ff" stroke-width="3"/><circle cx="140" cy="86" r="3" fill="#4aa8ff"/>
+ <rect x="54" y="130" width="112" height="16" rx="8" fill="#c9cfd6"/>
+ <rect x="62" y="136" width="96" height="3" rx="1.5" fill="#9ea7b2"/>
+ <rect x="48" y="164" width="124" height="262" rx="26" fill="#eceff3" stroke="#cdd3da" stroke-width="2"/>
+ <rect x="56" y="174" width="108" height="242" rx="18" fill="url(#sl)"/>
+ <rect x="72" y="440" width="76" height="8" rx="4" fill="#4aa8ff"/>
+ <rect x="68" y="437" width="84" height="14" rx="7" fill="#4aa8ff" opacity=".25"/>
+ <rect x="46" y="466" width="128" height="16" rx="8" fill="#a9b1bb"/>
+</svg>
+<div class="bubbles" id="bubbles"></div>
+
+<div class="deck" id="deck">
+
+ <section class="slide"><div class="wrap">
+  <h1><svg class="i lg spin" style="color:#5cd68a;animation-duration:3s"><use href="#fan"/></svg>Smog Purifier Planner</h1>
+  <p class="sub">Tell me about your purifier and your day. I plan the next 24 hours of fan settings.</p>
+  <div class="panel">
+   <div class="fld"><div class="t"><span class="l"><svg class="i" style="color:#ff8fb8"><use href="#pin"/></svg>Your city</span></div><input id="city" value="Delhi"></div>
+   <div id="sliders"></div>
+   <button class="btn" id="planBtn" onclick="go()">Plan my next 24 hours</button>
+   <div id="err"></div>
+  </div>
+ </div></section>
+
+ <section class="slide"><div class="wrap">
+  <h2 id="t2">Your day, hour by hour</h2>
+  <div class="grid" id="cards"></div>
+  <div class="nav">
+   <div class="nl"><button class="bub back" onclick="show(0)" aria-label="Back"><svg><use href="#arrow"/></svg></button><span>Change my answers</span></div>
+   <div class="nl"><span>See my total</span><button class="bub" onclick="show(2)" aria-label="See total"><svg><use href="#arrow"/></svg></button></div>
+  </div>
+  <div class="src" id="src2"></div>
+ </div></section>
+
+ <section class="slide"><div class="wrap">
+  <h2>Your total for the day</h2>
+  <div class="panel" id="total"></div>
+  <div class="nav">
+   <div class="nl"><button class="bub back" onclick="show(1)" aria-label="Back"><svg><use href="#arrow"/></svg></button><span>Back to the hours</span></div>
+   <div class="nl"><span>Plan again</span><button class="bub" onclick="show(0)" aria-label="Start over"><svg><use href="#arrow"/></svg></button></div>
+  </div>
+  <div class="src" id="src3"></div>
+ </div></section>
+
+</div>
+
+<script>
+const API = "https://stokkeocd3lcv4jep4o53m2zlq0fuaym.lambda-url.ap-south-1.on.aws/";
+const $ = id => document.getElementById(id);
+const ic = (n, c="", s="") => `<svg class="i ${c}" style="${s}"><use href="#${n}"/></svg>`;
+const FIELDS = [
+ ["watts","bolt","Purifier power","W",20,150,50,5],
+ ["cadr","fan","Purifier airflow (CADR)","m³/h",50,600,250,10],
+ ["tariff","coin","Electricity rate","₹/unit",3,15,8,0.5],
+ ["area","room","Room size","sq ft",50,500,150,10],
+ ["hf","moon","I am home from","o’clock",0,23,18,1],
+ ["ht","sun","I am home until","o’clock",0,23,9,1]
+];
+$("sliders").innerHTML = FIELDS.map(f =>
+ `<div class="fld"><div class="t"><span class="l">${ic(f[1],"","color:#ff8fb8")}${f[2]}</span><b><span id="v_${f[0]}">${f[6]}</span> ${f[3]}</b></div>
+  <input type="range" id="${f[0]}" min="${f[4]}" max="${f[5]}" step="${f[7]}" value="${f[6]}"
+  oninput="$('v_${f[0]}').textContent=this.value"></div>`).join("");
+
+for (let i = 0; i < 12; i++) {
+ const s = document.createElement("span"), z = 16 + Math.random() * 46;
+ s.style.cssText = `left:${Math.random()*96}vw;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*14}s`;
+ $("bubbles").appendChild(s);
+}
+
+const SP = {Off:["#a9b4c2",0],Low:["#5cd68a",4],Medium:["#e8b800",2.5],High:["#ff9f43",1.4],Turbo:["#ff6b6b",.7]};
+const W = {Off:0,Low:.3,Medium:.55,High:.8,Turbo:1};
+const BANDS = [[50,"#5cd68a"],[100,"#ffe14d"],[150,"#ffa94d"],[200,"#ff6b6b"],[300,"#b36bd6"]];
+const catName = a => a<=50?"Good":a<=100?"Moderate":a<=150?"Sensitive groups":a<=200?"Unhealthy":a<=300?"Very unhealthy":"Hazardous";
+const face = a => {
+ const c = a<=50?"#5cd68a":a<=100?"#ffe14d":a<=150?"#ffa94d":a<=200?"#ff6b6b":"#b36bd6";
+ const m = a<=50?"M7 14q5 5 10 0":a<=100?"M7 14q5 3 10 0":a<=150?"M7 15.5h10":a<=200?"M7 16.5q5-4 10 0":"M7 17.5q5-6 10 0";
+ return `<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="${c}"/><circle cx="8.5" cy="9.5" r="1.4" fill="#2d3b36"/><circle cx="15.5" cy="9.5" r="1.4" fill="#2d3b36"/><path d="${m}" fill="none" stroke="#2d3b36" stroke-width="2" stroke-linecap="round"/></svg>`;
+};
+const endT = t => String((+t.slice(0,2)+1)%24).padStart(2,"0")+":00";
+const pt = (a,r) => { const t = Math.PI*(1-a); return [100+r*Math.cos(t), 100-r*Math.sin(t)]; };
+
+function gauge(aqi){
+ let prev = 0, arcs = "";
+ BANDS.forEach(([lim,c]) => {
+  const a1 = lim/300, [x0,y0] = pt(prev,78), [x1,y1] = pt(a1,78);
+  arcs += `<path d="M${x0} ${y0}A78 78 0 0 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;
+  prev = a1;
+ });
+ const deg = -90 + Math.min(aqi,300)/300*180;
+ return `<svg class="gauge" viewBox="0 0 200 118">${arcs}
+  <g class="needle" data-r="${deg}" style="transform:rotate(-90deg)">
+   <line x1="100" y1="100" x2="100" y2="46" stroke="#2d3b36" stroke-width="5" stroke-linecap="round"/>
+   <polygon points="100,26 91,50 109,50" fill="#2d3b36"/></g>
+  <circle cx="100" cy="100" r="9" fill="#ff8fb8" stroke="#fff" stroke-width="3"/></svg>`;
+}
+
+function show(n){
+ $("deck").style.transform = `translateX(-${n*100}vw)`;
+ if (n === 1) setTimeout(() => document.querySelectorAll(".needle").forEach(g => g.style.transform = `rotate(${g.dataset.r}deg)`), 700);
+}
+
+function render(d){
+ const bl = [];
+ d.hours.forEach(h => { const l = bl[bl.length-1]; if (l && l.speed === h.speed) l.h.push(h); else bl.push({speed:h.speed,h:[h]}); });
+ const tw = d.hours.reduce((s,h) => s + W[h.speed], 0);
+ const cost = h => h.cost !== undefined ? h.cost : (tw ? d.plan_cost*W[h.speed]/tw : 0);
+ $("t2").textContent = d.city + ": your day, hour by hour";
+ $("cards").innerHTML = bl.map(b => {
+  const n = b.h.length, avg = Math.round(b.h.reduce((s,h)=>s+h.aqi,0)/n), peak = Math.max(...b.h.map(h=>h.aqi));
+  const home = b.h.filter(h=>h.home).length, est = b.h.some(h=>h.estimated);
+  const c = b.h.reduce((s,h)=>s+cost(h),0), [col,sec] = SP[b.speed];
+  const spin = sec ? `animation-duration:${sec}s;color:${col}` : `animation:none;color:${col}`;
+  return `<div class="card" style="border-color:${col}">
+   <div class="time">${b.h[0].time} – ${endT(b.h[n-1].time)}</div>
+   <span class="badge">${ic(home?"home":"person")} home ${home}/${n} hrs</span><span class="badge">${ic("clock")} ${n} hr${n>1?"s":""}</span>
+   ${gauge(avg)}
+   <div class="aqi">AQI ${avg}</div><div class="mood">${face(avg)} ${catName(avg)}</div>
+   <div class="spd" style="color:${col}">${ic("fan","lg spin",spin)} Fan: ${b.speed}</div>
+   <div class="row"><span>${ic("coin","","color:#e8b800")} Cost for this slot</span><b>₹${c.toFixed(2)}</b></div>
+   <div class="row"><span>${ic("trend","","color:#ff6b6b")} Worst hour</span><b>AQI ${peak}</b></div>
+   <div class="row"><span>${ic("bolt","","color:#5cd68a")} Power use</span><b>${Math.round(W[b.speed]*100)}% of full</b></div>
+   ${est?'<div class="row"><span>Some data estimated</span></div>':""}
+  </div>`;
+ }).join("");
+ const avgAll = Math.round(d.hours.reduce((s,h)=>s+h.aqi,0)/d.hours.length);
+ const homeHrs = d.hours.filter(h=>h.home).length;
+ const pct = d.always_full_cost ? Math.round(d.saved/d.always_full_cost*100) : 0;
+ $("total").innerHTML = `
+  <div>You will spend about</div><div class="big">${ic("pig","","width:60px;height:60px")}₹${d.plan_cost}</div><div>for the next 24 hours</div>
+  <div class="stats">
+   <div class="stat l"><b>₹${d.always_full_cost}</b>if full blast all day</div>
+   <div class="stat"><b>₹${d.saved}</b>saved today (${pct}%)</div>
+   <div class="stat p"><b>₹${(d.saved*30).toFixed(0)}</b>saved in 30 days like this</div>
+   <div class="stat l"><b>AQI ${avgAll}</b>average outside</div>
+   <div class="stat"><b>${homeHrs} hrs</b>you are at home</div>
+   <div class="stat p"><b>${d.max_ach}x</b>air changes per hour at full speed</div>
+  </div>
+  ${d.undersized ? `<div class="warn">${ic("alert","","color:#e0483f;width:26px;height:26px")}<span>Your purifier may be too small for this room in the worst hours. It needs about ${d.worst_target_ach} air changes per hour and can do about ${d.max_ach}. A stronger purifier or a smaller room would help.</span></div>` : `<div class="warn" style="background:#d9f7e2">${ic("ok","","color:#3fae6c;width:26px;height:26px")}<span>Your purifier is strong enough for this room all day.</span></div>`}`;
+ const note = `${d.attribution}. Estimates from simple rules, not a lab guarantee. Forecast starts ${d.data_time_local.replace("T"," ")}.`;
+ $("src2").textContent = note; $("src3").textContent = note;
+}
+
+async function go(){
+ const b = $("planBtn"), v = id => $(id).value;
+ b.disabled = true; b.textContent = "Checking the sky..."; $("err").textContent = "";
+ const p = new URLSearchParams({city:v("city"),watts:v("watts"),cadr:v("cadr"),tariff:v("tariff"),area:v("area"),home_from:v("hf"),home_to:v("ht")});
+ let d = null, last = null;
+ for (let t = 0; t < 2 && !d; t++) {
+  try { d = await (await fetch(API + "?" + p)).json(); }
+  catch (e) { last = e; }
+ }
+ if (!d) $("err").textContent = "Could not reach the planner. In AWS Lambda, set the timeout to 15 seconds (Configuration, General configuration), then try again.";
+ else if (d.error) $("err").textContent = d.error + (d.detail ? " (" + d.detail + ")" : "");
+ else { render(d); show(1); }
+ b.disabled = false; b.textContent = "Plan my next 24 hours";
+}
+</script>
+</body>
+</html>
