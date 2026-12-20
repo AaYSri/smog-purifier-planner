@@ -9,7 +9,7 @@ Built for Winter Hacks (Bharat Builds Tour, with AWS Builder Center).
 ## Who it is for (the stakeholders)
 
 A family in a smoggy Indian city, such as Delhi in winter, that runs an air purifier at home. Running it on full all day wastes electricity. Running it too low on a bad evening leaves the air unclean.
-
+This solution is designed for individuals and families who aim to minimize their electricity costs, operate their air purifiers efficiently, and prevent the wastage of electrical resources.
 ## Mechanism
 
 You enter your city, your purifier's power and airflow (CADR), your electricity rate, your room size, and the hours you are at home. The app plans the next 24 hours of fan settings, hour by hour, and shows:
